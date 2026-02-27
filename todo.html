@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neon Task Board</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0a0a0f;
+      --card-bg: #12121a;
+      --neon-cyan: #00fff2;
+      --neon-magenta: #ff00aa;
+      --neon-yellow: #ffee00;
+      --text-light: #e0e0e0;
+      --text-dim: #6a6a7a;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-dark);
+      font-family: 'Rajdhani', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background-image:
+        radial-gradient(ellipse at 20% 80%, rgba(0, 255, 242, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(255, 0, 170, 0.08) 0%, transparent 50%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid rgba(0, 255, 242, 0.3);
+      box-shadow:
+        0 0 30px rgba(0, 255, 242, 0.15),
+        0 0 60px rgba(0, 255, 242, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      animation: slideUp 0.5s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      text-shadow:
+        0 0 10px var(--neon-cyan),
+        0 0 20px var(--neon-cyan),
+        0 0 40px var(--neon-cyan);
+      letter-spacing: 3px;
+      margin-bottom: 12px;
+    }
+
+    .header-line {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--neon-cyan), var(--neon-magenta), transparent);
+      border-radius: 1px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .input-group input {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(0, 255, 242, 0.3);
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px;
+      color: var(--text-light);
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .input-group input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .input-group input:focus {
+      border-color: var(--neon-cyan);
+      box-shadow:
+        0 0 15px rgba(0, 255, 242, 0.3),
+        inset 0 0 10px rgba(0, 255, 242, 0.05);
+    }
+
+    .input-group button {
+      background: linear-gradient(135deg, var(--neon-cyan), #00c4c0);
+      border: none;
+      border-radius: 8px;
+      padding: 14px 20px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--bg-dark);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .input-group button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(0, 255, 242, 0.5);
+    }
+
+    .input-group button:active {
+      transform: translateY(0);
+    }
+
+    .todo-list {
+      list-style: none;
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+
+    .todo-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .todo-list::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 2px;
+    }
+
+    .todo-list::-webkit-scrollbar-thumb {
+      background: var(--neon-cyan);
+      border-radius: 2px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 8px;
+      margin-bottom: 12px;
+      border-left: 3px solid var(--neon-cyan);
+      transition: all 0.2s ease;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .todo-item:hover {
+      background: rgba(0, 255, 242, 0.05);
+      border-left-color: var(--neon-magenta);
+    }
+
+    .todo-item.completed {
+      opacity: 0.6;
+      border-left-color: var(--text-dim);
+    }
+
+    .todo-item.completed .todo-text {
+      text-decoration: line-through;
+      color: var(--text-dim);
+    }
+
+    .todo-item.removing {
+      animation: slideOut 0.3s ease-out forwards;
+    }
+
+    @keyframes slideOut {
+      to {
+        opacity: 0;
+        transform: translateX(30px);
+      }
+    }
+
+    .checkbox {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .checkbox input {
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      position: relative;
+      z-index: 1;
+    }
+
+    .checkbox .checkmark {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--neon-cyan);
+      border-radius: 4px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .checkbox input:checked + .checkmark {
+      background: var(--neon-cyan);
+      box-shadow: 0 0 10px var(--neon-cyan);
+    }
+
+    .checkbox input:checked + .checkmark::after {
+      content: '✓';
+      color: var(--bg-dark);
+      font-weight: bold;
+      font-size: 14px;
+      animation: checkPop 0.2s ease;
+    }
+
+    @keyframes checkPop {
+      0% { transform: scale(0); }
+      50% { transform: scale(1.3); }
+      100% { transform: scale(1); }
+    }
+
+    .todo-text {
+      flex: 1;
+      font-size: 15px;
+      color: var(--text-light);
+      transition: all 0.2s ease;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: all 0.2s ease;
+      opacity: 0;
+    }
+
+    .todo-item:hover .delete-btn {
+      opacity: 1;
+    }
+
+    .delete-btn:hover {
+      color: #ff4466;
+      text-shadow: 0 0 10px #ff4466;
+      background: rgba(255, 68, 102, 0.1);
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(0, 255, 242, 0.2);
+    }
+
+    .stats-info {
+      display: flex;
+      gap: 20px;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .stats-info span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stats-info .count {
+      color: var(--neon-cyan);
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      width: 100px;
+      height: 4px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta));
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-dim);
+    }
+
+    .empty-state .icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 16px;
+      }
+
+      .header h1 {
+        font-size: 22px;
+      }
+
+      .input-group {
+        flex-direction: column;
+      }
+
+      .stats {
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .progress-bar {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>NEON TASKS</h1>
+      <div class="header-line"></div>
+    </div>
+
+    <div class="input-group">
+      <input type="text" id="todoInput" placeholder="输入新任务..." maxlength="100">
+      <button id="addBtn">添加</button>
+    </div>
+
+    <ul class="todo-list" id="todoList">
+      <li class="empty-state" id="emptyState">
+        <div class="icon">◉</div>
+        <p>暂无任务，开始添加吧！</p>
+      </li>
+    </ul>
+
+    <div class="stats">
+      <div class="stats-info">
+        <span>总计: <span class="count" id="totalCount">0</span></span>
+        <span>完成: <span class="count" id="completedCount">0</span></span>
+        <span>剩余: <span class="count" id="remainingCount">0</span></span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const todoInput = document.getElementById('todoInput');
+    const addBtn = document.getElementById('addBtn');
+    const todoList = document.getElementById('todoList');
+    const emptyState = document.getElementById('emptyState');
+    const totalCount = document.getElementById('totalCount');
+    const completedCount = document.getElementById('completedCount');
+    const remainingCount = document.getElementById('remainingCount');
+    const progressFill = document.getElementById('progressFill');
+
+    let todos = JSON.parse(localStorage.getItem('neon-todos')) || [];
+
+    function saveTodos() {
+      localStorage.setItem('neon-todos', JSON.stringify(todos));
+    }
+
+    function updateStats() {
+      const total = todos.length;
+      const completed = todos.filter(t => t.completed).length;
+      const remaining = total - completed;
+
+      totalCount.textContent = total;
+      completedCount.textContent = completed;
+      remainingCount.textContent = remaining;
+
+      const percent = total > 0 ? (completed / total) * 100 : 0;
+      progressFill.style.width = `${percent}%`;
+    }
+
+    function renderTodos() {
+      const items = todoList.querySelectorAll('.todo-item');
+      items.forEach(item => item.remove());
+
+      if (todos.length === 0) {
+        emptyState.style.display = 'block';
+        todoList.appendChild(emptyState);
+      } else {
+        emptyState.style.display = 'none';
+        todos.forEach((todo, index) => {
+          const li = document.createElement('li');
+          li.className = `todo-item${todo.completed ? ' completed' : ''}`;
+          li.innerHTML = `
+            <label class="checkbox">
+              <input type="checkbox" ${todo.completed ? 'checked' : ''} data-index="${index}">
+              <span class="checkmark"></span>
+            </label>
+            <span class="todo-text">${escapeHtml(todo.text)}</span>
+            <button class="delete-btn" data-index="${index}">✕</button>
+          `;
+          todoList.appendChild(li);
+        });
+      }
+      updateStats();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function addTodo() {
+      const text = todoInput.value.trim();
+      if (!text) return;
+
+      todos.unshift({ text, completed: false });
+      saveTodos();
+      renderTodos();
+      todoInput.value = '';
+      todoInput.focus();
+    }
+
+    function toggleTodo(index) {
+      todos[index].completed = !todos[index].completed;
+      saveTodos();
+      renderTodos();
+    }
+
+    function deleteTodo(index) {
+      const item = todoList.querySelector(`[data-index="${index}"]`).closest('.todo-item');
+      item.classList.add('removing');
+      setTimeout(() => {
+        todos.splice(index, 1);
+        saveTodos();
+        renderTodos();
+      }, 280);
+    }
+
+    addBtn.addEventListener('click', addTodo);
+    todoInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') addTodo();
+    });
+
+    todoList.addEventListener('click', (e) => {
+      const checkbox = e.target.closest('.checkbox input');
+      const deleteBtn = e.target.closest('.delete-btn');
+
+      if (checkbox) {
+        toggleTodo(parseInt(checkbox.dataset.index));
+      } else if (deleteBtn) {
+        deleteTodo(parseInt(deleteBtn.dataset.index));
+      }
+    });
+
+    renderTodos();
+  </script>
+</body>
+</html>
